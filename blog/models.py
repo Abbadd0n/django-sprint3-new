@@ -1,13 +1,16 @@
+
 from django.conf import settings
 from django.db import models
 
-from core.models import PublishedModel
 from blog.constants import (
     MAX_LENGTH_LOCATION_NAME,
     MAX_LENGTH_SLUG,
     MAX_LENGTH_STR,
     MAX_LENGTH_TITLE,
 )
+from core.models import PublishedModel
+
+from .querysets import PostQuerySet
 
 
 class Category(PublishedModel):
@@ -53,6 +56,8 @@ class Location(PublishedModel):
 
 
 class Post(PublishedModel):
+    objects = PostQuerySet.as_manager()
+
     title = models.CharField(
         max_length=MAX_LENGTH_TITLE,
         verbose_name='Заголовок'
@@ -83,6 +88,7 @@ class Post(PublishedModel):
         Category,
         on_delete=models.SET_NULL,
         null=True,
+        related_name='posts',
         verbose_name='Категория'
     )
 

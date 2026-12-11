@@ -1,16 +1,12 @@
+
 from django.shortcuts import get_object_or_404, render
-from django.utils import timezone
 
 from blog.constants import N_POSTS_ON_MAIN
 from blog.models import Category, Post
 
 
 def index(request):
-    post_list = Post.objects.filter(
-        is_published=True,
-        pub_date__lte=timezone.now(),
-        category__is_published=True,
-    )[:N_POSTS_ON_MAIN]
+    post_list = Post.objects.published()[:N_POSTS_ON_MAIN]
 
     return render(
         request,
@@ -25,10 +21,8 @@ def category_posts(request, category_slug):
         slug=category_slug,
         is_published=True,
     )
-    post_list = Post.objects.filter(
+    post_list = Post.objects.published().filter(
         category=category,
-        is_published=True,
-        pub_date__lte=timezone.now(),
     )
 
     return render(
@@ -40,11 +34,8 @@ def category_posts(request, category_slug):
 
 def post_detail(request, post_id):
     post = get_object_or_404(
-        Post,
+        Post.objects.published(),
         id=post_id,
-        is_published=True,
-        pub_date__lte=timezone.now(),
-        category__is_published=True,
     )
 
     return render(
